@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FuzzyMatch Pro — Analyst Workstation</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg-primary:#f8f9fa;--bg-secondary:#ffffff;--bg-tertiary:#f1f3f5;--bg-hover:#e9ecef;
+--border-primary:#dee2e6;--border-secondary:#e9ecef;--border-tertiary:#dee2e6;
+--text-primary:#212529;--text-secondary:#495057;--text-tertiary:#868e96;
+--danger-bg:#fff5f5;--danger-text:#e03131;--danger-border:#ffc9c9;
+--warning-bg:#fff9db;--warning-text:#e67700;--warning-border:#ffe066;
+--success-bg:#ebfbee;--success-text:#2f9e44;--success-border:#b2f2bb;
+--accent:#228be6;--accent-hover:#1c7ed6;
+--font:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+@media(prefers-color-scheme:dark){:root{--bg-primary:#0d1117;--bg-secondary:#161b22;--bg-tertiary:#21262d;--bg-hover:#30363d;
+--border-primary:#30363d;--border-secondary:#21262d;--border-tertiary:#30363d;
+--text-primary:#e6edf3;--text-secondary:#8b949e;--text-tertiary:#6e7681;
+--danger-bg:rgba(248,81,73,0.12);--danger-text:#f85149;--danger-border:rgba(248,81,73,0.3);
+--warning-bg:rgba(210,153,34,0.12);--warning-text:#d29922;--warning-border:rgba(210,153,34,0.3);
+--success-bg:rgba(63,185,80,0.12);--success-text:#3fb950;--success-border:rgba(63,185,80,0.3);
+--accent:#58a6ff;--accent-hover:#79c0ff}}
+html,body{height:100%;font-family:var(--font);font-size:13px;color:var(--text-primary);background:var(--bg-primary);line-height:1.5}
+button{font-family:inherit;font-size:13px;cursor:pointer;border:none;background:none;color:inherit}
+input,select,textarea{font-family:inherit;font-size:13px;color:var(--text-primary);background:var(--bg-secondary);
+border:0.5px solid var(--border-primary);border-radius:4px;padding:6px 8px;outline:none;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+textarea{resize:vertical;min-height:60px}
+label{font-size:12px;font-weight:500;color:var(--text-secondary);display:block;margin-bottom:3px}
+.app{display:grid;grid-template-columns:260px 1fr 1fr 240px;grid-template-rows:100vh;overflow:hidden}
+.panel{display:flex;flex-direction:column;overflow:hidden;border-right:0.5px solid var(--border-tertiary);background:var(--bg-secondary)}
+.panel:last-child{border-right:none}
+.panel-header{padding:12px 14px;border-bottom:0.5px solid var(--border-tertiary);font-size:15px;font-weight:600;
+display:flex;align-items:center;gap:8px;flex-shrink:0;background:var(--bg-secondary)}
+.panel-header .sub{font-size:11px;font-weight:400;color:var(--text-tertiary)}
+.panel-body{padding:12px 14px;flex:1;overflow-y:auto}
+.form-group{margin-bottom:12px}
+.form-group label{display:flex;align-items:center;gap:4px}
+.form-group select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23868e96' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 6px center;padding-right:24px}
+.checkbox-group{display:flex;flex-wrap:wrap;gap:6px}
+.checkbox-group label{font-size:12px;font-weight:400;display:flex;align-items:center;gap:5px;padding:4px 8px;
+border:0.5px solid var(--border-tertiary);border-radius:4px;cursor:pointer;background:var(--bg-tertiary)}
+.checkbox-group label:hover{background:var(--bg-hover)}
+.checkbox-group label.disabled{opacity:0.5;cursor:not-allowed;pointer-events:none}
+.checkbox-group input[type="checkbox"]{width:auto;accent-color:var(--accent)}
+.btn-screen{width:100%;padding:9px 16px;background:var(--accent);color:#fff;border-radius:5px;font-size:14px;font-weight:600;
+display:flex;align-items:center;justify-content:center;gap:8px;margin-top:4px}
+.btn-screen:hover{background:var(--accent-hover)}
+.btn-screen:disabled{opacity:0.6;cursor:not-allowed}
+.spinner{width:14px;height:14px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;display:none}
+.btn-screen.loading .spinner{display:inline-block}
+.btn-screen.loading .btn-text{display:none}
+.btn-screen.loading .btn-loading-text{display:inline}
+.btn-loading-text{display:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.status-badge{margin-top:12px;padding:8px 10px;border:0.5px solid var(--border-tertiary);border-radius:4px;
+background:var(--bg-tertiary);font-size:11px;color:var(--text-tertiary);line-height:1.6}
+.match-card{padding:12px;border:0.5px solid var(--border-tertiary);border-radius:5px;margin-bottom:8px;
+background:var(--bg-secondary);cursor:pointer;transition:border-color .15s}
+.match-card:hover,.match-card.selected{border-color:var(--accent)}
+.match-card-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.match-card-name{font-size:14px;font-weight:600;color:var(--text-primary);line-height:1.3}
+.match-card-sub{font-size:11px;color:var(--text-tertiary);margin-top:1px}
+.match-card-meta{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.list-badge{font-size:10px;font-weight:600;padding:2px 7px;border-radius:3px;background:var(--bg-tertiary);color:var(--text-secondary);border:0.5px solid var(--border-tertiary)}
+.tier-pill{font-size:10px;font-weight:700;padding:2px 8px;border-radius:9999px;text-transform:uppercase;letter-spacing:.3px}
+.tier-pill.auto-block{background:var(--danger-bg);color:var(--danger-text);border:0.5px solid var(--danger-border)}
+.tier-pill.manual-review{background:var(--warning-bg);color:var(--warning-text);border:0.5px solid var(--warning-border)}
+.tier-pill.clear{background:var(--success-bg);color:var(--success-text);border:0.5px solid var(--success-border)}
+.progress-track{height:6px;background:var(--border-tertiary);border-radius:3px;overflow:hidden;margin-bottom:6px}
+.progress-fill{height:100%;border-radius:3px;width:0;transition:width .5s ease}
+.progress-fill.danger{background:var(--danger-text)}
+.progress-fill.warning{background:var(--warning-text)}
+.progress-fill.success{background:var(--success-text)}
+.match-card-footer{display:flex;justify-content:space-between;align-items:center}
+.match-score{font-size:15px;font-weight:700}
+.match-score.danger{color:var(--danger-text)}
+.match-score.warning{color:var(--warning-text)}
+.match-score.success{color:var(--success-text)}
+.btn-detail{font-size:11px;font-weight:500;padding:4px 10px;border:0.5px solid var(--border-primary);border-radius:4px;color:var(--text-secondary)}
+.btn-detail:hover{background:var(--bg-hover);color:var(--text-primary)}
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:var(--text-tertiary);gap:8px;text-align:center;padding:20px}
+.empty-state i{font-size:32px;opacity:.4}
+.error-banner{padding:10px 12px;background:var(--danger-bg);border:0.5px solid var(--danger-border);border-radius:4px;color:var(--danger-text);font-size:12px;margin-bottom:10px;display:flex;align-items:flex-start;gap:8px}
+.error-banner .error-text{flex:1}
+.error-banner .error-detail{font-size:11px;margin-top:3px;opacity:.8}
+.detail-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:var(--text-tertiary);gap:6px;padding:20px;text-align:center}
+.detail-placeholder i{font-size:28px;opacity:.3}
+.name-compare{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.name-box{padding:10px;border:0.5px solid var(--border-tertiary);border-radius:4px;background:var(--bg-tertiary)}
+.name-box-label{font-size:10px;font-weight:600;color:var(--text-tertiary);text-transform:uppercase;margin-bottom:4px}
+.name-box-value{font-size:14px;font-weight:500;word-break:break-word}
+.name-box-value mark{padding:1px 2px;background:var(--danger-bg);color:var(--danger-text);border-radius:2px}
+.score-table{width:100%;border-collapse:collapse;margin-bottom:14px;font-size:12px}
+.score-table th,.score-table td{padding:6px 8px;text-align:left;border-bottom:0.5px solid var(--border-tertiary)}
+.score-table th{font-weight:600;color:var(--text-secondary);font-size:11px;text-transform:uppercase}
+.score-table .total-row{font-weight:700;border-top:1.5px solid var(--border-primary)}
+.score-table .total-row td{border-bottom:none;padding-top:8px}
+.score-table .fade-row{opacity:0;animation:fadeIn .25s forwards}
+@keyframes fadeIn{to{opacity:1}}
+.bonus-pills{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:14px}
+.bonus-pill{font-size:10px;font-weight:600;padding:3px 8px;border-radius:4px;background:var(--bg-tertiary);border:0.5px solid var(--border-tertiary);color:var(--text-secondary)}
+.bonus-pill.positive{background:var(--success-bg);color:var(--success-text);border-color:var(--success-border)}
+.bonus-pill.negative{background:var(--danger-bg);color:var(--danger-text);border-color:var(--danger-border)}
+.effective-score-box{text-align:center;padding:14px;border:0.5px solid var(--border-tertiary);border-radius:5px;margin-bottom:14px;background:var(--bg-tertiary)}
+.effective-score-box .label{font-size:10px;text-transform:uppercase;color:var(--text-tertiary);font-weight:600}
+.effective-score-box .score{font-size:28px;font-weight:700;margin:4px 0}
+.effective-score-box .tier{font-size:11px;font-weight:600}
+.ref-meta{font-size:12px;color:var(--text-secondary);line-height:1.7}
+.ref-meta strong{color:var(--text-primary)}
+.action-buttons{display:flex;gap:8px;margin-top:14px}
+.btn-action{padding:8px 14px;border-radius:5px;font-size:12px;font-weight:600;display:flex;align-items:center;gap:6px;flex:1;justify-content:center}
+.btn-action.danger{background:var(--danger-bg);color:var(--danger-text);border:0.5px solid var(--danger-border)}
+.btn-action.danger:hover{background:rgba(248,81,73,0.25)}
+.btn-action.success{background:var(--success-bg);color:var(--success-text);border:0.5px solid var(--success-border)}
+.btn-action.success:hover{background:rgba(63,185,80,0.25)}
+.btn-action:disabled{opacity:0.4;cursor:not-allowed}
+.note-area{margin-top:10px}
+.audit-header{display:flex;align-items:center;justify-content:space-between;width:100%}
+.audit-id{font-size:11px;font-weight:400;color:var(--text-tertiary);display:flex;align-items:center;gap:4px}
+.audit-id button{font-size:12px;color:var(--text-tertiary);padding:2px}
+.audit-id button:hover{color:var(--accent)}
+.audit-list{list-style:none}
+.audit-item{display:flex;gap:10px;padding:8px 0;border-bottom:0.5px solid var(--border-tertiary);font-size:12px}
+.audit-item:last-child{border-bottom:none}
+.audit-item-icon{width:16px;text-align:center;flex-shrink:0;margin-top:1px;color:var(--accent);font-size:14px}
+.audit-item-body{flex:1;min-width:0}
+.audit-item-desc{color:var(--text-primary);line-height:1.4}
+.audit-item-detail{font-size:11px;color:var(--text-tertiary);margin-top:1px}
+.audit-item-time{font-size:10px;color:var(--text-tertiary);white-space:nowrap;margin-top:2px}
+@media(max-width:1024px){
+.app{grid-template-columns:1fr;grid-template-rows:auto;height:auto;min-height:100vh}
+.panel{max-height:50vh;border-right:none;border-bottom:0.5px solid var(--border-tertiary)}
+.panel-body{max-height:calc(50vh - 44px)}
+.panel:last-child{border-bottom:none}
+}
+</style>
+</head>
+<body>
+<div id="app" class="app">
+
+<!-- Panel 1: Subject Input -->
+<div class="panel" style="border-left:0.5px solid var(--border-tertiary)">
+  <div class="panel-header"><i class="ti ti-user-search"></i> Subject Input</div>
+  <div class="panel-body">
+    <div class="form-group">
+      <label><i class="ti ti-user" style="font-size:12px"></i> Full name</label>
+      <input type="text" id="input-name" placeholder="e.g. Vladimir Petrov" value="Vladimir Petrov">
+    </div>
+    <div class="form-group">
+      <label><i class="ti ti-calendar" style="font-size:12px"></i> Date of birth</label>
+      <input type="date" id="input-dob" value="1972-04-15">
+    </div>
+    <div class="form-group">
+      <label><i class="ti ti-flag" style="font-size:12px"></i> Nationality</label>
+      <select id="input-nationality">
+        <option value="">— Any —</option>
+        <option value="RU" selected>RU — Russia</option>
+        <option value="US">US — United States</option>
+        <option value="GB">GB — United Kingdom</option>
+        <option value="DE">DE — Germany</option>
+        <option value="FR">FR — France</option>
+        <option value="CN">CN — China</option>
+        <option value="LY">LY — Libya</option>
+        <option value="SY">SY — Syria</option>
+        <option value="IR">IR — Iran</option>
+        <option value="KP">KP — North Korea</option>
+        <option value="UA">UA — Ukraine</option>
+        <option value="AE">AE — UAE</option>
+        <option value="SA">SA — Saudi Arabia</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label><i class="ti ti-list-check" style="font-size:12px"></i> Lists to screen</label>
+      <div class="checkbox-group">
+        <label><input type="checkbox" value="OFAC_SDN" checked>OFAC SDN (USA)</label>
+        <label><input type="checkbox" value="UN_CONSOLIDATED">UN Consolidated</label>
+        <label><input type="checkbox" value="EU_CONSOLIDATED">EU Consolidated</label>
+        <label><input type="checkbox" value="UK_SANCTIONS">UK Sanctions List</label>
+        <label><input type="checkbox" value="SECO">SECO (Switzerland)</label>
+        <label class="os-checkbox" id="os-sanctions-label"><input type="checkbox" value="OPENSANCTIONS_SANCTIONS">OpenSanctions — Sanctions</label>
+        <label class="os-checkbox" id="os-pep-label"><input type="checkbox" value="OPENSANCTIONS_PEP">OpenSanctions — PEP</label>
+        <div id="os-muted" style="display:none;font-size:10px;color:var(--text-tertiary);padding-left:8px;">Requires API key</div>
+      </div>
+    </div>
+    <button class="btn-screen" id="btn-screen" onclick="performScreen()">
+      <span class="spinner"></span>
+      <span class="btn-text"><i class="ti ti-shield-check"></i> Screen now</span>
+      <span class="btn-loading-text">Screening in progress&hellip;</span>
+    </button>
+    <div class="status-badge">
+      <div><strong>Engine</strong> <span id="engine-version">—</span></div>
+      <div><strong>Lists updated</strong> <span id="list-updated">Loading&hellip;</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- Panel 2: Match Results -->
+<div class="panel">
+  <div class="panel-header"><i class="ti ti-list-details"></i> Match Results <span class="sub" id="match-count"></span></div>
+  <div class="panel-body" id="panel-results">
+    <div class="empty-state">
+      <i class="ti ti-search"></i>
+      <div>Enter subject details and click <strong>Screen now</strong></div>
+      <div style="font-size:11px">Results will appear here</div>
+    </div>
+  </div>
+</div>
+
+<!-- Panel 3: Match Detail & Score Breakdown -->
+<div class="panel">
+  <div class="panel-header"><i class="ti ti-report-analytics"></i> Match Detail</div>
+  <div class="panel-body" id="panel-detail">
+    <div class="detail-placeholder">
+      <i class="ti ti-click"></i>
+      <div>Select a match to view details</div>
+      <div style="font-size:11px">Score breakdown, bonuses, and actions</div>
+    </div>
+  </div>
+</div>
+
+<!-- Panel 4: Audit Trail -->
+<div class="panel">
+  <div class="panel-header">
+    <div class="audit-header">
+      <span><i class="ti ti-file-text"></i> Audit Trail</span>
+      <span class="audit-id">
+        <span id="audit-id-label">—</span>
+        <button onclick="copyAuditId()" title="Copy audit ID"><i class="ti ti-copy"></i></button>
+      </span>
+    </div>
+  </div>
+  <div class="panel-body" id="panel-audit">
+    <div class="empty-state" style="padding:20px 0">
+      <i class="ti ti-timeline"></i>
+      <div style="font-size:11px">No events yet</div>
+    </div>
+  </div>
+</div>
+
+</div><!-- .app -->
+
+<script>
+const CONFIG = {
+  apiBase: window.FUZZYMATCH_API_BASE || 'http://localhost:8000',
+  authToken: window.FUZZYMATCH_AUTH_TOKEN || '',
+  engineVersion: window.FUZZYMATCH_ENGINE_VERSION || 'fmp-1.4.2',
+  openSanctionsEnabled: window.FUZZYMATCH_OPENSANCTIONS_ENABLED === 'true'
+};
+
+let state = { matches: [], selectedMatchId: null, decisions: {} };
+let auditEvents = [];
+
+function uuid() { return crypto.randomUUID?.() || ([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16)); }
+function escHtml(s) { if (s == null) return ''; var d = document.createElement('div'); d.textContent = String(s); return d.innerHTML; }
+
+function authHeaders() {
+  var h = { 'Content-Type': 'application/json' };
+  if (CONFIG.authToken) h['Authorization'] = 'Bearer ' + CONFIG.authToken;
+  return h;
+}
+
+function showError(container, message, detail) {
+  container.insertAdjacentHTML('afterbegin',
+    '<div class="error-banner"><i class="ti ti-alert-triangle"></i><div class="error-text">' + escHtml(message) + (detail ? '<div class="error-detail">' + escHtml(detail) + '</div>' : '') + '</div></div>');
+}
+
+function clearErrorBanners() {
+  document.querySelectorAll('.error-banner').forEach(function(e) { e.remove(); });
+}
+
+// --- API calls ---
+async function performScreen() {
+  var btn = document.getElementById('btn-screen');
+  btn.classList.add('loading');
+  btn.disabled = true;
+
+  var name = document.getElementById('input-name').value.trim();
+  if (!name) {
+    btn.classList.remove('loading');
+    btn.disabled = false;
+    showError(document.getElementById('panel-results'), 'Full name is required');
+    return;
+  }
+
+  var dob = document.getElementById('input-dob').value;
+  var nationality = document.getElementById('input-nationality').value;
+  var checks = document.querySelectorAll('#app .checkbox-group input[type="checkbox"]:checked');
+  var lists = Array.from(checks).map(function(c) { return c.value; });
+  if (lists.length === 0) lists = ['OFAC_SDN'];
+
+  var requestId = uuid();
+  var clientRef = 'DASHBOARD-' + new Date().toISOString().slice(0,10).replace(/-/g,'') + '-' + Date.now().toString(36).toUpperCase();
+
+  var body = {
+    request_id: requestId,
+    client_ref: clientRef,
+    submitted_at: new Date().toISOString(),
+    subject: { type: 'INDIVIDUAL', full_name: name },
+    screening_config: { lists: lists, threshold_override: null, include_phonetic: true, include_aliases: true }
+  };
+  if (dob) body.subject.date_of_birth = dob;
+  if (nationality) body.subject.nationality = nationality;
+
+  await new Promise(function(r) { setTimeout(r, 1200); });
+
+  var response;
+  try {
+    var res = await fetch(CONFIG.apiBase + '/api/v1/screen', {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify(body)
+    });
+    if (!res.ok) {
+      var detail = '';
+      try { var errBody = await res.json(); detail = errBody.message || errBody.detail || ''; } catch(e) {}
+      btn.classList.remove('loading');
+      btn.disabled = false;
+      clearErrorBanners();
+      var panel = document.getElementById('panel-results');
+      if (res.status === 401) showError(panel, 'Authentication failed — check your API token');
+      else if (res.status === 422) showError(panel, 'Invalid request — check form inputs', detail);
+      else if (res.status === 429) showError(panel, 'Rate limit exceeded — please wait before retrying');
+      else if (res.status >= 500) showError(panel, 'Server error (' + res.status + ') — contact your system administrator');
+      else showError(panel, 'Request failed with status ' + res.status);
+      return;
+    }
+    response = await res.json();
+  } catch (err) {
+    btn.classList.remove('loading');
+    btn.disabled = false;
+    clearErrorBanners();
+    showError(document.getElementById('panel-results'), 'Cannot reach screening API at ' + CONFIG.apiBase, err.message);
+    return;
+  }
+
+  btn.classList.remove('loading');
+  btn.disabled = false;
+  clearErrorBanners();
+
+  state.matches = response.matches || [];
+  state.selectedMatchId = null;
+  state.decisions = {};
+  document.getElementById('panel-detail').innerHTML =
+    '<div class="detail-placeholder"><i class="ti ti-click"></i><div>Select a match to view details</div></div>';
+
+  addAuditEvent('search', 'Screening request submitted',
+    'request_id: ' + (response.request_id || requestId).slice(0,8) + '\u2026 | lists: ' + lists.join(', '));
+
+  renderMatches(response);
+}
+
+async function fetchListMetadata() {
+  try {
+    var res = await fetch(CONFIG.apiBase + '/api/v1/lists', { headers: authHeaders() });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    var lists = await res.json();
+    document.getElementById('engine-version').textContent = CONFIG.engineVersion;
+    var dates = lists.map(function(l) { return l.list_version ? l.list_version.slice(0,10) : ''; }).filter(Boolean);
+    if (dates.length) {
+      var latest = dates.sort().reverse()[0];
+      document.getElementById('list-updated').textContent = latest;
+    } else {
+      document.getElementById('list-updated').textContent = 'No lists loaded';
+    }
+  } catch (err) {
+    document.getElementById('engine-version').textContent = CONFIG.engineVersion;
+    document.getElementById('list-updated').textContent = 'List versions unavailable';
+  }
+}
+
+// --- Render matches ---
+function renderMatches(response) {
+  var container = document.getElementById('panel-results');
+  var count = document.getElementById('match-count');
+  var matches = response.matches || [];
+
+  if (matches.length === 0) {
+    container.innerHTML =
+      '<div class="empty-state"><i class="ti ti-circle-check" style="color:var(--success-text)"></i><div>No matches found</div><div style="font-size:11px">Subject cleared all screened lists</div></div>';
+    count.textContent = '\u2014 0';
+    document.getElementById('audit-id-label').textContent = response.audit_id ? response.audit_id.slice(0,20)+'\u2026' : '\u2014';
+    return;
+  }
+
+  count.textContent = '\u2014 ' + matches.length;
+  document.getElementById('audit-id-label').textContent = response.audit_id ? response.audit_id.slice(0,20)+'\u2026' : '\u2014';
+
+  container.innerHTML = '';
+  matches.forEach(function(m) {
+    var tierClass = m.tier === 'AUTO_BLOCK' ? 'danger' : m.tier === 'MANUAL_REVIEW' ? 'warning' : 'success';
+    var progressClass = m.final_score >= 95 ? 'danger' : m.final_score >= 80 ? 'warning' : 'success';
+    var matchId = m.match_id || m.entry_id;
+
+    addAuditEvent('file-check', 'Match returned',
+      m.entry_id + ' | score ' + m.final_score + ' | ' + m.tier);
+
+    var card = document.createElement('div');
+    card.className = 'match-card';
+    card.dataset.matchId = matchId;
+    card.innerHTML =
+      '<div class="match-card-header">' +
+        '<div>' +
+          '<div class="match-card-name">' + escHtml(m.matched_name) + '</div>' +
+          (m.matched_alias ? '<div class="match-card-sub">alias: ' + escHtml(m.matched_alias) + '</div>' : '') +
+        '</div>' +
+        '<span class="tier-pill ' + tierClass + '" data-tier="' + m.tier + '">' + m.tier.replace('_',' ') + '</span>' +
+      '</div>' +
+      '<div class="match-card-meta"><span class="list-badge">' + escHtml(m.list_id) + '</span></div>' +
+      '<div class="progress-track"><div class="progress-fill ' + progressClass + '" style="width:' + Math.min(m.final_score, 100) + '%"></div></div>' +
+      '<div class="match-card-footer">' +
+        '<span class="match-score ' + progressClass + '">' + m.final_score + '</span>' +
+        '<button class="btn-detail"><i class="ti ti-eye"></i> View details</button>' +
+      '</div>';
+    card.querySelector('.btn-detail').addEventListener('click', function(e) { e.stopPropagation(); selectMatch(matchId); });
+    card.addEventListener('click', function() { selectMatch(matchId); });
+    container.appendChild(card);
+
+    requestAnimationFrame(function() {
+      var fill = card.querySelector('.progress-fill');
+      fill.style.width = Math.min(m.final_score, 100) + '%';
+    });
+  });
+}
+
+// --- Select match ---
+function selectMatch(matchId) {
+  state.selectedMatchId = matchId;
+  var match = state.matches.find(function(m) { return (m.match_id || m.entry_id) === matchId; });
+  if (!match) return;
+
+  document.querySelectorAll('.match-card').forEach(function(c) { c.classList.remove('selected'); });
+  var card = document.querySelector('.match-card[data-match-id="' + matchId + '"]');
+  if (card) card.classList.add('selected');
+
+  addAuditEvent('eye', 'Analyst viewed match detail', match.entry_id);
+
+  var s = match.score_breakdown || {};
+  var r = match.reference_summary || {};
+  var subjectName = document.getElementById('input-name').value.trim() || 'Subject';
+  var tierClass = match.tier === 'AUTO_BLOCK' ? 'danger' : match.tier === 'MANUAL_REVIEW' ? 'warning' : 'success';
+  var effective = match.effective_score || match.final_score;
+  var diffHtml = charDiff(subjectName, match.matched_name);
+
+  var bonuses = s.bonuses || [];
+  var bonusHtml = bonuses.map(function(b) {
+    var cls = b.delta < 0 ? 'negative' : 'positive';
+    var sign = b.delta > 0 ? '+' : '';
+    return '<span class="bonus-pill ' + cls + '">' + b.rule.replace(/_/g,' ') + ' ' + sign + b.delta + '</span>';
+  }).join('');
+
+  var detail = document.getElementById('panel-detail');
+  detail.innerHTML =
+    '<div class="name-compare">' +
+      '<div class="name-box"><div class="name-box-label">Subject Name</div><div class="name-box-value">' + escHtml(subjectName) + '</div></div>' +
+      '<div class="name-box"><div class="name-box-label">Matched Name</div><div class="name-box-value">' + diffHtml + '</div></div>' +
+    '</div>' +
+    '<table class="score-table"><thead><tr><th>Algorithm</th><th>Score</th><th>Weight</th><th>Contribution</th></tr></thead><tbody id="score-rows"></tbody></table>' +
+    (bonusHtml ? '<div class="bonus-pills">' + bonusHtml + '</div>' : '') +
+    '<div class="effective-score-box ' + tierClass + '">' +
+      '<div class="label">Effective Score</div>' +
+      '<div class="score ' + tierClass + '">' + effective + '</div>' +
+      '<div class="tier" style="color:var(--' + (tierClass === 'danger' ? 'danger' : tierClass === 'warning' ? 'warning' : 'success') + '-text)">' + match.tier.replace('_',' ') + '</div>' +
+    '</div>' +
+    '<div class="ref-meta">' +
+      '<div><strong>List:</strong> ' + escHtml(match.list_id) + ' <span style="font-size:11px;color:var(--text-tertiary)">(' + (match.list_version || '') + ')</span></div>' +
+      '<div><strong>Program:</strong> ' + ((r.programs||[]).join(', ') || '\u2014') + '</div>' +
+      '<div><strong>Designation:</strong> ' + (r.designation_date || '\u2014') + '</div>' +
+      '<div><strong>Nationality:</strong> ' + ((r.nationality||[]).join(', ') || '\u2014') + '</div>' +
+    '</div>' +
+    '<div class="action-buttons">' +
+      '<button class="btn-action danger" onclick="recordDecision(\'' + matchId + '\',\'AUTO_BLOCK\')"' + (state.decisions[matchId] ? ' disabled' : '') + '>' +
+        '<i class="ti ti-shield-off"></i> Escalate to AUTO_BLOCK</button>' +
+      '<button class="btn-action success" onclick="recordDecision(\'' + matchId + '\',\'CLEAR\')"' + (state.decisions[matchId] ? ' disabled' : '') + '>' +
+        '<i class="ti ti-shield-check"></i> Clear \u2014 no match</button>' +
+    '</div>' +
+    '<div class="note-area" style="display:' + (state.decisions[matchId] ? 'none' : 'block') + '">' +
+      '<label>Add analyst note</label>' +
+      '<textarea id="analyst-note" placeholder="Optional: add notes on this decision\u2026"' + (state.decisions[matchId] ? ' disabled' : '') + '></textarea>' +
+    '</div>' +
+    (state.decisions[matchId] ? '<div style="margin-top:10px;font-size:11px;color:var(--text-tertiary)"><i class="ti ti-check"></i> Decision recorded: ' + state.decisions[matchId] + ' \u00b7 note saved</div>' : '');
+
+  var rows = [
+    { algo: 'Jaro-Winkler', score: s.jaro_winkler || 0, weight: 40 },
+    { algo: 'Levenshtein (normalized)', score: s.levenshtein || 0, weight: 30 },
+    { algo: 'Phonetic / Double Metaphone', score: s.phonetic || 0, weight: 30 }
+  ];
+  var totalContrib = rows.reduce(function(sum, r) { return sum + (r.score * r.weight / 100); }, 0);
+
+  var tbody = document.getElementById('score-rows');
+  rows.forEach(function(r, i) {
+    var contrib = (r.score * r.weight / 100).toFixed(2);
+    var tr = document.createElement('tr');
+    tr.className = 'fade-row';
+    tr.style.animationDelay = (i * 80) + 'ms';
+    tr.innerHTML = '<td>' + r.algo + '</td><td>' + r.score.toFixed(1) + '</td><td>' + r.weight + '%</td><td>' + contrib + '</td>';
+    tbody.appendChild(tr);
+  });
+  var totalTr = document.createElement('tr');
+  totalTr.className = 'total-row';
+  totalTr.style.animationDelay = (rows.length * 80) + 'ms';
+  totalTr.innerHTML = '<td colspan="3">Total (unadjusted)</td><td>' + totalContrib.toFixed(2) + '</td>';
+  tbody.appendChild(totalTr);
+}
+
+// --- Character diff ---
+function charDiff(a, b) {
+  a = a.toLowerCase(); b = b.toLowerCase();
+  var dp = Array.from({length: a.length+1}, function() { return Array(b.length+1).fill(0); });
+  for (var i = 1; i <= a.length; i++)
+    for (var j = 1; j <= b.length; j++)
+      dp[i][j] = a[i-1] === b[j-1] ? dp[i-1][j-1] + 1 : Math.max(dp[i-1][j], dp[i][j-1]);
+
+  var i = a.length, j = b.length;
+  var diffPos = {};
+  while (i > 0 && j > 0) {
+    if (a[i-1] === b[j-1]) { i--; j--; }
+    else if (dp[i-1][j] >= dp[i][j-1]) { diffPos[j-1] = true; i--; }
+    else { diffPos[j-1] = true; j--; }
+  }
+  while (j > 0) { diffPos[j-1] = true; j--; }
+
+  var result = '';
+  for (var k = 0; k < b.length; k++) {
+    if (diffPos[k]) result += '<mark>' + escHtml(b[k]) + '</mark>';
+    else result += escHtml(b[k]);
+  }
+  return result;
+}
+
+// --- Record decision ---
+function recordDecision(matchId, decision) {
+  var note = (document.getElementById('analyst-note') && document.getElementById('analyst-note').value.trim()) || '';
+  state.decisions[matchId] = decision;
+
+  var card = document.querySelector('.match-card[data-match-id="' + matchId + '"]');
+  if (card) {
+    var pill = card.querySelector('.tier-pill');
+    var tierClass = decision === 'AUTO_BLOCK' ? 'auto-block' : 'clear';
+    pill.className = 'tier-pill ' + tierClass;
+    pill.textContent = decision.replace('_',' ');
+  }
+
+  document.querySelectorAll('.btn-action').forEach(function(b) { b.disabled = true; });
+  var ta = document.getElementById('analyst-note');
+  if (ta) { ta.disabled = true; ta.parentNode.style.display = 'none'; }
+
+  var detail = document.getElementById('panel-detail');
+  detail.insertAdjacentHTML('beforeend',
+    '<div style="margin-top:10px;font-size:11px;color:var(--text-tertiary)"><i class="ti ti-check"></i> Decision recorded: ' + decision + (note ? ' \u00b7 note saved' : '') + '</div>');
+
+  var match = state.matches.find(function(m) { return (m.match_id || m.entry_id) === matchId; });
+  addAuditEvent('gavel', 'Analyst decision recorded',
+    decision + ' \u2014 ' + (match ? match.entry_id : matchId) + (note ? ' \u00b7 "' + note.slice(0,40) + (note.length > 40 ? '\u2026"' : '"') : ''));
+}
+
+// --- Audit trail ---
+function addAuditEvent(icon, desc, detail) {
+  auditEvents.unshift({ icon: icon, desc: desc, detail: detail, ts: Date.now() });
+  renderAudit();
+}
+
+function renderAudit() {
+  var container = document.getElementById('panel-audit');
+  if (auditEvents.length === 0) {
+    container.innerHTML = '<div class="empty-state" style="padding:20px 0"><i class="ti ti-timeline"></i><div style="font-size:11px">No events yet</div></div>';
+    return;
+  }
+  container.innerHTML = '<ul class="audit-list">' + auditEvents.map(function(e) {
+    return '<li class="audit-item">' +
+      '<span class="audit-item-icon"><i class="ti ti-' + e.icon + '"></i></span>' +
+      '<div class="audit-item-body">' +
+        '<div class="audit-item-desc">' + escHtml(e.desc) + '</div>' +
+        (e.detail ? '<div class="audit-item-detail">' + escHtml(e.detail) + '</div>' : '') +
+        '<div class="audit-item-time">' + timeAgo(e.ts) + '</div>' +
+      '</div></li>';
+  }).join('') + '</ul>';
+}
+
+function timeAgo(ts) {
+  var sec = Math.floor((Date.now() - ts) / 1000);
+  if (sec < 5) return 'just now';
+  if (sec < 60) return sec + 's ago';
+  var min = Math.floor(sec / 60);
+  if (min < 60) return min + 'm ago';
+  return Math.floor(min / 60) + 'h ago';
+}
+
+function copyAuditId() {
+  var id = document.getElementById('audit-id-label').textContent;
+  if (!id || id === '\u2014') return;
+  navigator.clipboard && navigator.clipboard.writeText(id);
+}
+
+// On page load: fetch list metadata (no auto-screen), configure OpenSanctions
+document.addEventListener('DOMContentLoaded', function() {
+  fetchListMetadata();
+  if (!CONFIG.openSanctionsEnabled) {
+    var osLabels = document.querySelectorAll('.os-checkbox');
+    osLabels.forEach(function(l) {
+      l.classList.add('disabled');
+      l.title = 'Set OPENSANCTIONS_API_KEY in .env to enable';
+      var cb = l.querySelector('input[type="checkbox"]');
+      if (cb) cb.disabled = true;
+    });
+    document.getElementById('os-muted').style.display = 'block';
+  }
+});
+</script>
+</body>
+</html>

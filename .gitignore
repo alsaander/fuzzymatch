@@ -1,0 +1,9 @@
+techspec.md
+.env
+sdn.xml
+data/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store
